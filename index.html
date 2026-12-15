@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>For Yuna 💙 — I Have Something to Say</title>
+
+  <!-- Google Fonts with graceful system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & BASE LAYOUT (Zero external CSS framework needed)
+       ===================================================================== */
+    :root {
+      --bg-blush: #fce8f1;
+      --bg-lavender: #ede7fb;
+      --bg-cream: #fdf7ef;
+      --ink-dark: #252131;
+      --ink-muted: #5f5870;
+      --accent-indigo: #5c4ce1;
+      --accent-indigo-deep: #4334ba;
+      --accent-pink: #ff6b95;
+      --card-bg: rgba(255, 254, 251, 0.92);
+      --border-soft: #e6ddf0;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--ink-dark);
+      background: radial-gradient(circle at 18% 18%, var(--bg-blush) 0%, var(--bg-lavender) 50%, var(--bg-cream) 100%);
+      background-size: 140% 140%;
+      animation: bgDrift 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgDrift {
+      0% { background-position: 0% 15%; }
+      50% { background-position: 60% 80%; }
+      100% { background-position: 100% 25%; }
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    }
+
+    .font-script {
+      font-family: 'Caveat', 'Comic Sans MS', cursive;
+    }
+
+    /* =====================================================================
+       AMBIENT FLOATING PARTICLES & CONFETTI (Strictly pointer-events: none)
+       ===================================================================== */
+    #ambientLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .ambient-particle {
+      position: absolute;
+      bottom: -44px;
+      opacity: 0;
+      pointer-events: none;
+      user-select: none;
+      animation: floatUpSway linear infinite;
+      will-change: transform, opacity;
+    }
+
+    @keyframes floatUpSway {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(-6deg) scale(0.85);
+        opacity: 0;
+      }
+      15% {
+        opacity: var(--max-op, 0.5);
+      }
+      50% {
+        transform: translate3d(var(--sway-x, 16px), -52vh, 0) rotate(8deg) scale(1);
+      }
+      85% {
+        opacity: var(--max-op, 0.45);
+      }
+      100% {
+        transform: translate3d(calc(var(--sway-x, 16px) * -0.7), -110vh, 0) rotate(-8deg) scale(0.92);
+        opacity: 0;
+      }
+    }
+
+    /* =====================================================================
+       TOP HUD CONTROLS (Music Toggle, Stage Progress Dots, Customize)
+       ===================================================================== */
+    .top-hud-left {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 30;
+    }
+
+    .top-hud-center {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-soft);
+      pointer-events: none;
+    }
+
+    .top-hud-right {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 30;
+    }
+
+    .hud-icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(45, 35, 70, 0.06);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .hud-icon-btn:hover {
+      background: #ffffff;
+      transform: scale(1.06);
+    }
+
+    .hud-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-soft);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      color: #554e68;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(45, 35, 70, 0.06);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .hud-pill-btn:hover {
+      background: #ffffff;
+      transform: scale(1.05);
+    }
+
+    .prog-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #d5cee2;
+      transition: all 0.3s ease;
+    }
+
+    .prog-dot.is-done {
+      background: #a498f0;
+    }
+
+    .prog-dot.is-current {
+      width: 18px;
+      background: var(--accent-indigo);
+    }
+
+    /* =====================================================================
+       MAIN CONTAINER & 8-STAGE VISIBILITY / TRANSITIONS
+       (Inactive stages are strictly display: none so nothing blocks clicks)
+       ===================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 680px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 72px 16px 36px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-panel {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage-panel.is-visible {
+      display: flex;
+    }
+
+    .stage-panel.is-active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Spring Pop-In CTA Button Reveal */
+    .delayed-cta {
+      opacity: 0;
+      transform: translateY(12px) scale(0.9);
+      pointer-events: none;
+      transition: opacity 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .delayed-cta.is-revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Primary Indigo-Purple Shimmer Pill Button */
+    .btn-primary-pill {
+      position: relative;
+      overflow: hidden;
+      border: none;
+      border-radius: 9999px;
+      padding: 13px 30px;
+      background: linear-gradient(135deg, #4b3bc9 0%, #6352e8 52%, #7a66f8 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 12px 26px -6px rgba(92, 76, 225, 0.48);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.25s ease,
+                  filter 0.25s ease;
+    }
+
+    .btn-primary-pill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 75%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transform: skewX(-22deg);
+      animation: shimmerSweep 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes shimmerSweep {
+      0%, 55% { left: -130%; }
+      88%, 100% { left: 160%; }
+    }
+
+    .btn-primary-pill:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 16px 32px -6px rgba(92, 76, 225, 0.58);
+      filter: brightness(1.05);
+    }
+
+    .btn-primary-pill:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .btn-secondary-pill {
+      border: 1px solid #e1d8ee;
+      border-radius: 9999px;
+      padding: 11px 22px;
+      background: rgba(255, 255, 255, 0.88);
+      color: #554e68;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(45, 35, 70, 0.05);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn-secondary-pill:hover {
+      background: #ffffff;
+      transform: translateY(-1px) scale(1.03);
+    }
+
+    /* Typography Helpers */
+    .stage-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.6rem, 4.5vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.24;
+      color: var(--ink-dark);
+      margin: 0 0 10px 0;
+    }
+
+    .stage-subtitle {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.8vw, 1.22rem);
+      line-height: 1.55;
+      color: var(--ink-muted);
+      max-width: 460px;
+      min-height: 3.1em;
+      margin: 0 0 24px 0;
+    }
+
+    .typewriter-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background-color: var(--accent-indigo);
+      margin-left: 2px;
+      vertical-align: -2px;
+      animation: blinkCursor 0.75s steps(1) infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* =====================================================================
+       ILLUSTRATION MICRO-ANIMATIONS (60fps GPU Transforms)
+       ===================================================================== */
+    .illus-box {
+      width: 205px;
+      height: 195px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cat-card-frame {
+      width: 196px;
+      height: 196px;
+      border-radius: 28px;
+      background: rgba(255, 253, 248, 0.96);
+      border: 2px solid #ece3d4;
+      box-shadow: 0 18px 36px -12px rgba(45, 35, 70, 0.12);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes breatheBob {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-6px) scaleY(1.015); }
+    }
+
+    @keyframes gentleTilt {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+
+    @keyframes nuzzleKiss {
+      0%, 100% { transform: translateX(0px) rotate(0deg); }
+      50% { transform: translateX(-4px) rotate(-3deg); }
+    }
+
+    @keyframes tearDropFall {
+      0% { transform: translateY(0) scale(0.6); opacity: 0; }
+      25% { opacity: 0.95; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(16px) scale(1); opacity: 0; }
+    }
+
+    @keyframes miniHeartRise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(-20px) scale(1.15); opacity: 0; }
+    }
+
+    @keyframes blinkEyes {
+      0%, 45%, 49%, 95%, 100% { transform: scaleY(1); }
+      47%, 97% { transform: scaleY(0.08); }
+    }
+
+    @keyframes pleadSway {
+      0%, 100% { transform: rotate(-3deg) translateY(0); }
+      50% { transform: rotate(3deg) translateY(-4px); }
+    }
+
+    .anim-breathe { transform-origin: bottom center; animation: breatheBob 3.2s ease-in-out infinite; }
+    .anim-tilt { transform-origin: bottom center; animation: gentleTilt 3.8s ease-in-out infinite; }
+    .anim-nuzzle { transform-origin: bottom center; animation: nuzzleKiss 2.6s ease-in-out infinite; }
+    .anim-tear { animation: tearDropFall 2.1s ease-in infinite; }
+    .anim-tear-delay { animation: tearDropFall 2.1s ease-in 0.95s infinite; }
+    .anim-mini-heart { animation: miniHeartRise 2.4s ease-out infinite; }
+    .anim-mini-heart-delay { animation: miniHeartRise 2.4s ease-out 1.1s infinite; }
+    .anim-blink { transform-box: fill-box; transform-origin: center; animation: blinkEyes 4.4s infinite; }
+    .anim-plead { transform-origin: bottom center; animation: pleadSway 2.9s ease-in-out infinite; }
+
+    /* =====================================================================
+       STAGE 5: 3D GOLDEN WAX-SEALED ENVELOPE
+       ===================================================================== */
+    .envelope-wrap {
+      perspective: 1200px;
+      cursor: pointer;
+      margin: 12px 0 28px 0;
+      user-select: none;
+    }
+
+    .envelope-3d {
+      position: relative;
+      width: 300px;
+      height: 196px;
+      background: linear-gradient(150deg, #f7bf32 0%, #e59e14 100%);
+      border-radius: 18px;
+      box-shadow: 0 24px 48px -14px rgba(196, 134, 12, 0.42),
+                  0 6px 16px rgba(45, 35, 20, 0.08);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @media (min-width: 640px) {
+      .envelope-3d {
+        width: 340px;
+        height: 218px;
+      }
+    }
+
+    .envelope-wrap:hover .envelope-3d:not(.is-unsealed) {
+      transform: translateY(-6px) scale(1.025);
+    }
+
+    .envelope-top-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.12s linear 0.3s;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .envelope-3d.is-unsealed .envelope-top-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-front-pocket {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .envelope-letter-sheet {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      bottom: 14px;
+      height: 162px;
+      background: linear-gradient(180deg, #fffefb 0%, #faf4e8 100%);
+      border-radius: 14px;
+      border: 1.5px solid #ece2cf;
+      box-shadow: 0 10px 26px rgba(45, 38, 28, 0.14);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      pointer-events: none;
+      transition: transform 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.28s,
+                  box-shadow 0.82s ease 0.28s;
+    }
+
+    .envelope-3d.is-unsealed .envelope-letter-sheet {
+      transform: translateY(-104px) scale(1.04);
+      box-shadow: 0 18px 36px rgba(45, 38, 28, 0.2);
+    }
+
+    .crimson-wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #ff5e7e 0%, #dc2446 68%, #a6142f 100%);
+      box-shadow: 0 8px 18px rgba(166, 20, 47, 0.48),
+                  inset 0 2px 5px rgba(255, 255, 255, 0.38),
+                  inset 0 -3px 6px rgba(95, 8, 24, 0.35);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  opacity 0.3s ease;
+    }
+
+    .envelope-3d.is-unsealed .crimson-wax-seal {
+      transform: translate(-50%, -50%) scale(1.45) rotate(18deg);
+      opacity: 0;
+    }
+
+    /* =====================================================================
+       STAGE 6: HANDWRITTEN PAPER LETTER CARD + PEEKING KITTEN
+       ===================================================================== */
+    .letter-paper-card {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(180deg, #fffef9 0%, #faf5ea 100%);
+      border: 1.5px solid #eadfce;
+      border-radius: 26px;
+      padding: 26px 24px 30px 24px;
+      text-align: left;
+      box-shadow: 0 22px 48px -15px rgba(68, 52, 84, 0.16);
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    @media (min-width: 640px) {
+      .letter-paper-card {
+        padding: 34px 36px 36px 36px;
+      }
+    }
+
+    .letter-paper-card:hover {
+      transform: scale(1.01);
+    }
+
+    .letter-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .letter-body-box {
+      min-height: 112px;
+      margin-bottom: 14px;
+    }
+
+    .letter-handwriting {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.55rem, 4.2vw, 1.92rem);
+      line-height: 1.35;
+      color: #353042;
+      margin: 0;
+      white-space: pre-line;
+    }
+
+    .letter-signature {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.55rem, 4.2vw, 1.92rem);
+      font-weight: 700;
+      color: #4b5ef0;
+      text-align: right;
+      margin: 0;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .letter-signature.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .peeking-kitten-wrap {
+      width: 112px;
+      height: 112px;
+      margin-top: -18px;
+      margin-bottom: 10px;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       STAGE 7: FORGIVENESS METER & DODGING "NOPE 🙈" BUTTON
+       ===================================================================== */
+    .forgive-card {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid var(--border-soft);
+      padding: 28px 24px;
+      box-shadow: 0 22px 48px -14px rgba(55, 42, 92, 0.14);
+      position: relative;
+      overflow: visible;
+    }
+
+    .meter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #776f88;
+      margin-bottom: 6px;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 12px;
+      background: #efeaf6;
+      border-radius: 9999px;
+      padding: 2px;
+      border: 1px solid #e1d9ed;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 25%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #4a89f3 0%, #6352e8 55%, #8b5cf6 100%);
+      transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .forgive-btn-arena {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      min-height: 126px;
+      position: relative;
+    }
+
+    #nopeBtn {
+      padding: 7px 16px;
+      border-radius: 9999px;
+      background: #f3eff8;
+      border: 1px solid #e0d7ec;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      color: #726b82;
+      cursor: pointer;
+      z-index: 20;
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background-color 0.2s ease;
+      will-change: transform;
+    }
+
+    #nopeBtn:hover {
+      background: #eae2f4;
+    }
+
+    /* =====================================================================
+       STAGE 8: CELEBRATION & 3D FANNED PROMISE / DATE VOUCHER CAROUSEL
+       (100% Photo-Free Illustrated Cards)
+       ===================================================================== */
+    .voucher-carousel-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      height: 290px;
+      margin: 6px 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    @media (min-width: 640px) {
+      .voucher-carousel-viewport {
+        height: 315px;
+      }
+    }
+
+    .voucher-card {
+      position: absolute;
+      width: 215px;
+      background: linear-gradient(180deg, #ffffff 0%, #fcf9ff 100%);
+      padding: 13px 13px 18px 13px;
+      border-radius: 22px;
+      border: 1.5px solid #e7dff0;
+      box-shadow: 0 16px 36px -10px rgba(37, 33, 49, 0.2);
+      cursor: pointer;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.42s ease,
+                  box-shadow 0.42s ease;
+      will-change: transform, opacity;
+    }
+
+    @media (min-width: 640px) {
+      .voucher-card {
+        width: 242px;
+        padding: 15px 15px 20px 15px;
+      }
+    }
+
+    .voucher-card.is-center {
+      box-shadow: 0 24px 48px -12px rgba(62, 50, 112, 0.28);
+      border-color: #d5c7f4;
+    }
+
+    .voucher-art-box {
+      width: 100%;
+      height: 138px;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .voucher-claimed-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #4b3bc9 0%, #7a66f8 100%);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 10px rgba(92, 76, 225, 0.35);
+      transform: scale(0) rotate(-8deg);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+    }
+
+    .voucher-card.is-claimed .voucher-claimed-badge {
+      transform: scale(1) rotate(-6deg);
+      opacity: 1;
+    }
+
+    .carousel-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .carousel-arrow-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-soft);
+      font-size: 15px;
+      font-weight: 800;
+      color: #554e68;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .carousel-arrow-btn:hover {
+      background: #ffffff;
+      transform: scale(1.08);
+    }
+
+    .c-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      border: none;
+      padding: 0;
+      background: #cfc7de;
+      cursor: pointer;
+      transition: all 0.28s ease;
+    }
+
+    .c-dot.is-active {
+      width: 18px;
+      background: var(--accent-indigo);
+    }
+
+    .celebration-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 12px 0 8px 0;
+    }
+
+    /* =====================================================================
+       CUSTOMIZE MODAL OVERLAY
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(25, 20, 38, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fffef9;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 26px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      text-align: left;
+      box-shadow: 0 25px 60px rgba(25, 20, 40, 0.28);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #554e68;
+      margin-bottom: 5px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #e1d8ee;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink-dark);
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent-indigo);
+    }
+
+    .stage-jump-chip {
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 1px solid #e3dbf0;
+      background: #f5f1fb;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      color: #554e68;
+      cursor: pointer;
+    }
+
+    .stage-jump-chip:hover {
+      background: #e8e0f7;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Floating Hearts & Sparkles (Strictly non-blocking) -->
+  <div id="ambientLayer" aria-hidden="true"></div>
+
+  <!-- Celebration Confetti Canvas (Strictly non-blocking) -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Top-Left Music Box Chime Toggle -->
+  <div class="top-hud-left">
+    <button id="musicToggleBtn" type="button" class="hud-icon-btn" title="Toggle gentle music box chimes" aria-label="Toggle music chimes">
+      <span id="musicIcon">🔇</span>
+    </button>
+  </div>
+
+  <!-- Top-Center Stage Progress Dots -->
+  <div class="top-hud-center" aria-hidden="true">
+    <span class="prog-dot is-current"></span>
+    <span class="prog-dot"></span>
+    <span class="prog-dot"></span>
+    <span class="prog-dot"></span>
+    <span class="prog-dot"></span>
+    <span class="prog-dot"></span>
+    <span class="prog-dot"></span>
+    <span class="prog-dot"></span>
+  </div>
+
+  <!-- Top-Right Customize Drawer Button -->
+  <div class="top-hud-right">
+    <button id="openCustomizeBtn" type="button" class="hud-pill-btn">
+      <span>✨</span>
+      <span>Customize</span>
+    </button>
+  </div>
+
+  <!-- =======================================================================
+       MAIN INTERACTIVE 8-STAGE JOURNEY
+       ======================================================================= -->
+  <main class="app-shell">
+
+    <!-- =====================================================================
+         STAGE 1: INTRO — Breathing Teddy Bear Holding "I'm Sorry" Sign
+         ===================================================================== -->
+    <section id="stage-1" class="stage-panel is-visible is-active">
+      <div class="illus-box anim-breathe">
+        <svg viewBox="0 0 240 240" width="205" height="195" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="120" cy="214" rx="68" ry="10" fill="#DDD4E8" opacity="0.7" />
+          <path class="anim-mini-heart" d="M62 72 C62 66, 53 66, 53 72 C53 78, 62 84, 62 84 C62 84, 71 78, 71 72 C71 66, 62 66, 62 72 Z" fill="#FF85A2"/>
+          <path class="anim-mini-heart-delay" d="M182 64 C182 59, 174 59, 174 64 C174 69, 182 74, 182 74 C182 74, 190 69, 190 64 C190 59, 182 59, 182 64 Z" fill="#7AA8FF"/>
+
+          <!-- Feet & Body -->
+          <ellipse cx="92" cy="196" rx="18" ry="13" fill="#B57B52" stroke="#4D3220" stroke-width="2.5"/>
+          <ellipse cx="92" cy="196" rx="10" ry="7" fill="#E6C3A5"/>
+          <ellipse cx="148" cy="196" rx="18" ry="13" fill="#B57B52" stroke="#4D3220" stroke-width="2.5"/>
+          <ellipse cx="148" cy="196" rx="10" ry="7" fill="#E6C3A5"/>
+          <rect x="78" y="122" width="84" height="72" rx="36" fill="#C4895E" stroke="#4D3220" stroke-width="2.6"/>
+
+          <!-- Head with Gentle Tilt -->
+          <g class="anim-tilt">
+            <circle cx="80" cy="64" r="17" fill="#C4895E" stroke="#4D3220" stroke-width="2.6"/>
+            <circle cx="80" cy="64" r="8.5" fill="#E6C3A5"/>
+            <circle cx="160" cy="64" r="17" fill="#C4895E" stroke="#4D3220" stroke-width="2.6"/>
+            <circle cx="160" cy="64" r="8.5" fill="#E6C3A5"/>
+            <rect x="72" y="56" width="96" height="80" rx="38" fill="#C4895E" stroke="#4D3220" stroke-width="2.6"/>
+            <ellipse cx="120" cy="108" rx="22" ry="16" fill="#F6E6D4"/>
+            <ellipse cx="120" cy="102" rx="6.5" ry="4.5" fill="#4D3220"/>
+
+            <g class="anim-blink">
+              <circle cx="99" cy="92" r="5.5" fill="#4D3220"/>
+              <circle cx="97" cy="90" r="2" fill="#FFFFFF"/>
+              <circle cx="141" cy="92" r="5.5" fill="#4D3220"/>
+              <circle cx="139" cy="90" r="2" fill="#FFFFFF"/>
+            </g>
+
+            <path d="M90 80 L104 83" stroke="#4D3220" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M150 80 L136 83" stroke="#4D3220" stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="88" cy="103" rx="6.5" ry="3.5" fill="#F48FB1" opacity="0.7"/>
+            <ellipse cx="152" cy="103" rx="6.5" ry="3.5" fill="#F48FB1" opacity="0.7"/>
+            <path d="M114 114 Q120 111 126 114" stroke="#4D3220" stroke-width="2.3" stroke-linecap="round"/>
+          </g>
+
+          <!-- "I'm Sorry" Sign -->
+          <rect x="82" y="132" width="76" height="48" rx="9" fill="#E8C69B" stroke="#5C3D28" stroke-width="2.4"/>
+          <rect x="87" y="137" width="66" height="38" rx="6" fill="#F3D9B5" stroke="#C99E6B" stroke-width="1.2"/>
+          <text x="120" y="153" text-anchor="middle" fill="#4A2F1D" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="13">I'm</text>
+          <text x="120" y="169" text-anchor="middle" fill="#4A2F1D" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="14">Sorry</text>
+
+          <!-- Paws -->
+          <ellipse cx="78" cy="154" rx="12" ry="9" transform="rotate(-14 78 154)" fill="#C4895E" stroke="#4D3220" stroke-width="2.4"/>
+          <ellipse cx="162" cy="154" rx="12" ry="9" transform="rotate(14 162 154)" fill="#C4895E" stroke="#4D3220" stroke-width="2.4"/>
+        </svg>
+      </div>
+
+      <h1 id="introHeadline" class="stage-title">Yuna... I Have Something to Say 🥺</h1>
+      <p class="stage-subtitle">
+        <span id="typewriter-1">I just want a chance to say this properly.</span><span id="cursor-1" class="typewriter-cursor"></span>
+      </p>
+
+      <button id="nextBtn-1" type="button" data-goto="2" class="delayed-cta is-revealed btn-primary-pill">
+        <span>Next</span>
+        <span>→</span>
+      </button>
+    </section>
+
+    <!-- =====================================================================
+         STAGE 2: TWO CUTE BEARS NUZZLING & WIPING TEARS
+         ===================================================================== -->
+    <section id="stage-2" class="stage-panel">
+      <div class="illus-box anim-breathe">
+        <svg viewBox="0 0 260 200" width="235" height="185" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="130" cy="176" rx="88" ry="10" fill="#DDD4E8" opacity="0.65" />
+          <path class="anim-mini-heart" d="M128 38 C128 32, 119 32, 119 38 C119 44, 128 50, 128 50 C128 50, 137 44, 137 38 C137 32, 128 32, 128 38 Z" fill="#FF7096"/>
+          <path class="anim-mini-heart-delay" d="M148 52 C148 47, 141 47, 141 52 C141 57, 148 62, 148 62 C148 62, 155 57, 155 52 C155 47, 148 47, 148 52 Z" fill="#64B5F6"/>
+
+          <!-- Left White Bear -->
+          <circle cx="68" cy="76" r="13" fill="#FFFDF9" stroke="#4D372B" stroke-width="2.5"/>
+          <circle cx="68" cy="76" r="6" fill="#FAD2E1"/>
+          <circle cx="108" cy="76" r="13" fill="#FFFDF9" stroke="#4D372B" stroke-width="2.5"/>
+          <circle cx="108" cy="76" r="6" fill="#FAD2E1"/>
+          <rect x="60" y="118" width="56" height="50" rx="24" fill="#FFFDF9" stroke="#4D372B" stroke-width="2.5"/>
+          <rect x="55" y="70" width="66" height="54" rx="26" fill="#FFFDF9" stroke="#4D372B" stroke-width="2.5"/>
+          <path d="M71 87 L80 90" stroke="#4D372B" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M105 87 L96 90" stroke="#4D372B" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M73 96 Q77 93 81 96" stroke="#4D372B" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M95 96 Q99 93 103 96" stroke="#4D372B" stroke-width="2.4" stroke-linecap="round"/>
+          <path class="anim-tear" d="M72 100 C72 100, 68 106, 72 109 C76 106, 72 100, 72 100 Z" fill="#64B5F6"/>
+          <path class="anim-tear-delay" d="M104 100 C104 100, 100 106, 104 109 C108 106, 104 100, 104 100 Z" fill="#64B5F6"/>
+          <ellipse cx="70" cy="105" rx="5.5" ry="3" fill="#F8BBD0" opacity="0.85"/>
+          <ellipse cx="106" cy="105" rx="5.5" ry="3" fill="#F8BBD0" opacity="0.85"/>
+          <ellipse cx="88" cy="103" rx="3.8" ry="2.6" fill="#4D372B"/>
+          <path d="M83 111 Q88 107 93 111" stroke="#4D372B" stroke-width="2.2" stroke-linecap="round"/>
+
+          <!-- Right Brown Bear Nuzzling -->
+          <g class="anim-nuzzle">
+            <circle cx="146" cy="76" r="13" fill="#9E6B4B" stroke="#4D372B" stroke-width="2.5"/>
+            <circle cx="146" cy="76" r="6" fill="#CFA082"/>
+            <circle cx="186" cy="76" r="13" fill="#9E6B4B" stroke="#4D372B" stroke-width="2.5"/>
+            <circle cx="186" cy="76" r="6" fill="#CFA082"/>
+            <rect x="138" y="118" width="56" height="50" rx="24" fill="#9E6B4B" stroke="#4D372B" stroke-width="2.5"/>
+            <rect x="131" y="70" width="66" height="54" rx="26" fill="#9E6B4B" stroke="#4D372B" stroke-width="2.5"/>
+            <path d="M145 94 Q150 90 155 94" stroke="#4D372B" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M167 94 Q172 90 177 94" stroke="#4D372B" stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="154" cy="105" rx="13" ry="10" fill="#F5E6D3"/>
+            <ellipse cx="151" cy="101" rx="3.8" ry="2.6" fill="#4D372B"/>
+            <path d="M146 107 Q149 109 146 111 Q149 113 146 114" stroke="#4D372B" stroke-width="2" stroke-linecap="round"/>
+            <path d="M142 134 Q122 130 112 136" stroke="#4D372B" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+
+      <h2 class="stage-title">I Know I Hurt You</h2>
+      <p class="stage-subtitle">
+        <span id="typewriter-2"></span><span id="cursor-2" class="typewriter-cursor"></span>
+      </p>
+
+      <button id="nextBtn-2" type="button" data-goto="3" class="delayed-cta btn-primary-pill">
+        <span>Next</span>
+        <span>→</span>
+      </button>
+    </section>
+
+    <!-- =====================================================================
+         STAGE 3: WATERY-EYED WHITE MOCHI CAT ILLUSTRATION
+         ===================================================================== -->
+    <section id="stage-3" class="stage-panel">
+      <div class="cat-card-frame anim-breathe">
+        <svg viewBox="0 0 200 200" width="172" height="172" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M54 68 L44 34 L78 52 Z" fill="#FFFDF9" stroke="#3E3645" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M56 62 L50 42 L72 54 Z" fill="#FAD2E1"/>
+          <path d="M146 68 L156 34 L122 52 Z" fill="#FFFDF9" stroke="#3E3645" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M144 62 L150 42 L128 54 Z" fill="#FAD2E1"/>
+          <rect x="42" y="48" width="116" height="96" rx="44" fill="#FFFDF9" stroke="#3E3645" stroke-width="2.6"/>
+          <path d="M100 50 L100 60" stroke="#D5CBBF" stroke-width="3" stroke-linecap="round"/>
+          <path d="M90 52 L92 60" stroke="#D5CBBF" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M110 52 L108 60" stroke="#D5CBBF" stroke-width="2.5" stroke-linecap="round"/>
+
+          <g class="anim-blink">
+            <circle cx="74" cy="94" r="12" fill="#2E2936"/>
+            <circle cx="70" cy="89" r="4.2" fill="#FFFFFF"/>
+            <circle cx="78" cy="98" r="2.2" fill="#FFFFFF"/>
+            <path d="M64 101 Q74 107 84 101" stroke="#90CAF9" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="126" cy="94" r="12" fill="#2E2936"/>
+            <circle cx="122" cy="89" r="4.2" fill="#FFFFFF"/>
+            <circle cx="130" cy="98" r="2.2" fill="#FFFFFF"/>
+            <path d="M116 101 Q126 107 136 101" stroke="#90CAF9" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+
+          <path d="M62 77 L78 80" stroke="#3E3645" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M138 77 L122 80" stroke="#3E3645" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="58" cy="110" rx="8" ry="4.5" fill="#F8BBD0" opacity="0.85"/>
+          <ellipse cx="142" cy="110" rx="8" ry="4.5" fill="#F8BBD0" opacity="0.85"/>
+          <path d="M96 105 L104 105 L100 110 Z" fill="#F48FB1"/>
+          <path d="M92 114 Q96 118 100 114 Q104 118 108 114" stroke="#3E3645" stroke-width="2.3" stroke-linecap="round"/>
+          <ellipse cx="78" cy="144" rx="18" ry="11" fill="#FFFDF9" stroke="#3E3645" stroke-width="2.5"/>
+          <ellipse cx="122" cy="144" rx="18" ry="11" fill="#FFFDF9" stroke="#3E3645" stroke-width="2.5"/>
+          <path d="M73 144 L73 149 M82 144 L82 149" stroke="#3E3645" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M118 144 L118 149 M127 144 L127 149" stroke="#3E3645" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <h2 class="stage-title">You Mean Everything</h2>
+      <p class="stage-subtitle">
+        <span id="typewriter-3"></span><span id="cursor-3" class="typewriter-cursor"></span>
+      </p>
+
+      <button id="nextBtn-3" type="button" data-goto="4" class="delayed-cta btn-primary-pill">
+        <span>Next</span>
+        <span>→</span>
+      </button>
+    </section>
+
+    <!-- =====================================================================
+         STAGE 4: PLEADING PRAYING PANDA ILLUSTRATION
+         ===================================================================== -->
+    <section id="stage-4" class="stage-panel">
+      <div class="illus-box anim-plead">
+        <svg viewBox="0 0 210 200" width="195" height="185" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="105" cy="176" rx="64" ry="9" fill="#DDD4E8" opacity="0.65" />
+          <path class="anim-mini-heart" d="M105 30 C105 24, 96 24, 96 30 C96 36, 105 42, 105 42 C105 42, 114 36, 114 30 C114 24, 105 24, 105 30 Z" fill="#64B5F6"/>
+          <circle cx="64" cy="62" r="16" fill="#35313D" stroke="#252131" stroke-width="2.5"/>
+          <circle cx="146" cy="62" r="16" fill="#35313D" stroke="#252131" stroke-width="2.5"/>
+          <rect x="64" y="118" width="82" height="48" rx="24" fill="#FFFFFF" stroke="#252131" stroke-width="2.5"/>
+          <path d="M66 130 Q105 142 144 130" stroke="#35313D" stroke-width="11" stroke-linecap="round"/>
+          <rect x="54" y="56" width="102" height="78" rx="38" fill="#FFFFFF" stroke="#252131" stroke-width="2.5"/>
+          <ellipse cx="81" cy="93" rx="15" ry="13" transform="rotate(-14 81 93)" fill="#35313D"/>
+          <ellipse cx="129" cy="93" rx="15" ry="13" transform="rotate(14 129 93)" fill="#35313D"/>
+
+          <g class="anim-blink">
+            <circle cx="82" cy="93" r="7.5" fill="#FFFFFF"/>
+            <circle cx="83" cy="93" r="5" fill="#252131"/>
+            <circle cx="80.5" cy="90.5" r="2.4" fill="#FFFFFF"/>
+            <circle cx="85" cy="95.5" r="1.2" fill="#FFFFFF"/>
+            <circle cx="128" cy="93" r="7.5" fill="#FFFFFF"/>
+            <circle cx="127" cy="93" r="5" fill="#252131"/>
+            <circle cx="124.5" cy="90.5" r="2.4" fill="#FFFFFF"/>
+            <circle cx="129" cy="95.5" r="1.2" fill="#FFFFFF"/>
+          </g>
+
+          <path d="M70 76 L86 79" stroke="#252131" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M140 76 L124 79" stroke="#252131" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="67" cy="107" rx="6.5" ry="3.5" fill="#F8BBD0" opacity="0.85"/>
+          <ellipse cx="143" cy="107" rx="6.5" ry="3.5" fill="#F8BBD0" opacity="0.85"/>
+          <ellipse cx="105" cy="104" rx="5" ry="3.5" fill="#252131"/>
+          <path d="M99 113 Q105 110 111 113" stroke="#252131" stroke-width="2.3" stroke-linecap="round"/>
+          <ellipse cx="99" cy="144" rx="9" ry="13" transform="rotate(-10 99 144)" fill="#35313D" stroke="#252131" stroke-width="2"/>
+          <ellipse cx="111" cy="144" rx="9" ry="13" transform="rotate(10 111 144)" fill="#35313D" stroke="#252131" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <h2 class="stage-title">I'm Truly Sorry</h2>
+      <p class="stage-subtitle">
+        <span id="typewriter-4"></span><span id="cursor-4" class="typewriter-cursor"></span>
+      </p>
+
+      <button id="nextBtn-4" type="button" data-goto="5" class="delayed-cta btn-primary-pill">
+        <span>Next</span>
+        <span>→</span>
+      </button>
+    </section>
+
+    <!-- =====================================================================
+         STAGE 5: INTERACTIVE 3D GOLDEN ENVELOPE WITH CRIMSON WAX SEAL
+         ===================================================================== -->
+    <section id="stage-5" class="stage-panel">
+      <p class="stage-subtitle" style="min-height: auto; margin-bottom: 16px;">
+        I wanted to say this the right way, here it goes...
+      </p>
+
+      <div id="envelopeTrigger" class="envelope-wrap" role="button" tabindex="0" aria-label="Unseal envelope">
+        <div id="envelope3d" class="envelope-3d">
+          <!-- Sliding Cream Letter Sheet Preview -->
+          <div class="envelope-letter-sheet">
+            <span id="envelopePreviewTitle" class="font-serif-display" style="font-weight:700; font-size:17px; color:#363042;">For Yuna 💙</span>
+            <div style="width:110px; height:6px; background:#ebe2d2; border-radius:99px; margin-top:10px;"></div>
+            <div style="width:80px; height:6px; background:#ebe2d2; border-radius:99px; margin-top:6px;"></div>
+            <div style="display:flex; gap:8px; margin-top:12px; font-size:14px;">
+              <span>❤️</span><span>💙</span><span>💗</span>
+            </div>
+          </div>
+
+          <!-- Front Pocket -->
+          <svg class="envelope-front-pocket" viewBox="0 0 340 218" preserveAspectRatio="none">
+            <path d="M0 14 L170 120 L0 206 Z" fill="#F0B524" />
+            <path d="M340 14 L170 120 L340 206 Z" fill="#E6A617" />
+            <path d="M0 206 Q0 218 18 218 L322 218 Q340 218 340 206 L170 108 Z" fill="#F7C53B" />
+          </svg>
+
+          <!-- Top Flap -->
+          <svg class="envelope-top-flap" viewBox="0 0 340 218" preserveAspectRatio="none">
+            <path d="M0 12 Q0 0 18 0 L322 0 Q340 0 340 12 L170 126 Z" fill="#FCD353" />
+            <path d="M3 12 L170 124 L337 12" stroke="#D9980F" stroke-width="1.5" fill="none" opacity="0.45"/>
+          </svg>
+
+          <!-- Crimson Heart Wax Seal -->
+          <div class="crimson-wax-seal">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="#ffffff">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <button id="unsealBtn" type="button" class="btn-secondary-pill">
+        <span>Unseal it</span>
+        <span>💌</span>
+      </button>
+    </section>
+
+    <!-- =====================================================================
+         STAGE 6: HANDWRITTEN APOLOGY LETTER CARD + PEEKING TABBY KITTEN
+         ===================================================================== -->
+    <section id="stage-6" class="stage-panel">
+      <div id="letterPaperCard" class="letter-paper-card">
+        <div class="letter-header-row">
+          <h3 id="letterGreeting" class="font-serif-display" style="margin:0; font-size:21px; font-weight:700; color:#252131;">
+            My Dearest Yuna, 💙
+          </h3>
+          <span id="writingStatusBadge" style="font-size:11px; font-weight:700; color:#8c829b; transition:opacity 0.4s ease;">
+            Youssef is choosing every word carefully ✍️
+          </span>
+        </div>
+
+        <div class="letter-body-box">
+          <p class="letter-handwriting">
+            <span id="letterTypewriterText"></span><span id="letterCursor" class="typewriter-cursor"></span>
+          </p>
+        </div>
+
+        <p id="letterSignature" class="letter-signature">
+          Forever yours, — Youssef 💙
+        </p>
+      </div>
+
+      <!-- Peeking Blinking Orange Tabby Kitten -->
+      <div class="peeking-kitten-wrap anim-breathe">
+        <svg viewBox="0 0 150 150" width="112" height="112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="75" cy="82" r="52" fill="#FFFFFF" />
+          <path d="M42 54 L32 22 L64 40 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
+          <path d="M108 54 L118 22 L86 40 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
+          <path d="M42 54 L34 25 L62 41 Z" fill="#F4A964" stroke="#4D3220" stroke-width="2.3" stroke-linejoin="round"/>
+          <path d="M44 48 L39 32 L56 42 Z" fill="#FAD2E1"/>
+          <path d="M108 54 L116 25 L88 41 Z" fill="#F4A964" stroke="#4D3220" stroke-width="2.3" stroke-linejoin="round"/>
+          <path d="M106 48 L111 32 L94 42 Z" fill="#FAD2E1"/>
+          <ellipse cx="75" cy="74" rx="42" ry="35" fill="#F8B878" stroke="#4D3220" stroke-width="2.3"/>
+          <path d="M75 40 L75 49" stroke="#D97E34" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M65 42 L67 49" stroke="#D97E34" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M85 42 L83 49" stroke="#D97E34" stroke-width="2.6" stroke-linecap="round"/>
+
+          <g class="anim-blink">
+            <circle cx="58" cy="72" r="5.5" fill="#3B281E"/>
+            <circle cx="56" cy="70" r="2" fill="#FFFFFF"/>
+            <circle cx="92" cy="72" r="5.5" fill="#3B281E"/>
+            <circle cx="90" cy="70" r="2" fill="#FFFFFF"/>
+          </g>
+
+          <path d="M27 72 L42 74 M27 79 L42 78" stroke="#4D3220" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M123 72 L108 74 M123 79 L108 78" stroke="#4D3220" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse cx="48" cy="83" rx="6" ry="3.2" fill="#F48FB1" opacity="0.75"/>
+          <ellipse cx="102" cy="83" rx="6" ry="3.2" fill="#F48FB1" opacity="0.75"/>
+          <path d="M72 79 L78 79 L75 83 Z" fill="#F06292"/>
+          <path d="M69 85 Q72 89 75 85 Q78 89 81 85" stroke="#4D3220" stroke-width="2" stroke-linecap="round"/>
+          <path d="M75 102 C75 94, 61 94, 61 104 C61 113, 75 122, 75 122 C75 122, 89 113, 89 104 C89 94, 75 94, 75 102 Z" fill="#FF6B95" stroke="#4D3220" stroke-width="2"/>
+          <ellipse cx="59" cy="110" rx="9" ry="7" fill="#F8B878" stroke="#4D3220" stroke-width="2.1"/>
+          <ellipse cx="91" cy="110" rx="9" ry="7" fill="#F8B878" stroke="#4D3220" stroke-width="2.1"/>
+        </svg>
+      </div>
+
+      <button id="nextBtn-6" type="button" data-goto="7" class="delayed-cta btn-primary-pill">
+        <span>Continue</span>
+        <span>→</span>
+      </button>
+    </section>
+
+    <!-- =====================================================================
+         STAGE 7: FORGIVENESS METER & DODGING "NOPE 🙈" BUTTON
+         ===================================================================== -->
+    <section id="stage-7" class="stage-panel">
+      <div class="forgive-card">
+        <h2 class="font-serif-display" style="font-size:26px; font-weight:700; margin:0 0 18px 0; color:#252131;">
+          Can you forgive me? 🥺
+        </h2>
+
+        <div class="meter-header">
+          <span>💙 HOW CLOSE ARE WE?</span>
+          <span id="meterLabelPct">25%</span>
+        </div>
+        <div class="meter-track">
+          <div id="meterFillBar" class="meter-fill"></div>
+        </div>
+
+        <p id="forgivePlayfulStatus" class="font-serif-display" style="font-style:italic; font-size:13px; color:#6c667a; min-height:22px; margin:0 0 22px 0;">
+          Take your time — mean it only if it feels right.
+        </p>
+
+        <div class="forgive-btn-arena">
+          <button id="forgiveMainBtn" type="button" class="btn-primary-pill" style="font-size:16px; padding:14px 34px; z-index:10;">
+            <span>I forgive you</span>
+            <span id="forgiveBtnEmoji">💗</span>
+          </button>
+
+          <button id="nopeBtn" type="button">
+            Nope 🙈
+          </button>
+        </div>
+
+        <p id="waitingFooterNote" style="margin:18px 0 0 0; font-size:12px; font-weight:700; color:#7d758f;">
+          💙 Youssef is right here, waiting...
+        </p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         STAGE 8: CELEBRATION FINALE & 3D FANNED PROMISE / DATE VOUCHERS
+         ===================================================================== -->
+    <section id="stage-8" class="stage-panel">
+      <h2 id="celebrationHeadline" class="stage-title" style="margin-bottom:6px;">
+        Yuna Forgave Youssef! 💙✨
+      </h2>
+      <p id="celebrationSubtitle" class="stage-subtitle" style="min-height:auto; margin-bottom:10px;">
+        Thank you for choosing us, Yuna. Tap any promise voucher below to claim it!
+      </p>
+
+      <!-- 3D Fanned Carousel of 4 Illustrated Sweet Promises & Date Vouchers -->
+      <div id="voucherCarousel" class="voucher-carousel-viewport">
+        <!-- Voucher 0 -->
+        <div class="voucher-card" data-voucher="0">
+          <span class="voucher-claimed-badge">Claimed ✨</span>
+          <div class="voucher-art-box" style="background:linear-gradient(135deg,#fce4ec,#ede7f6);">
+            <svg viewBox="0 0 200 170" width="185" height="138" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="80" cy="86" r="24" fill="#FFFDF9" stroke="#4D372B" stroke-width="2.4"/>
+              <circle cx="64" cy="67" r="8" fill="#FFFDF9" stroke="#4D372B" stroke-width="2.2"/>
+              <circle cx="96" cy="67" r="8" fill="#FFFDF9" stroke="#4D372B" stroke-width="2.2"/>
+              <circle cx="120" cy="88" r="24" fill="#B57B52" stroke="#4D372B" stroke-width="2.4"/>
+              <circle cx="106" cy="69" r="8" fill="#B57B52" stroke="#4D372B" stroke-width="2.2"/>
+              <circle cx="136" cy="69" r="8" fill="#B57B52" stroke="#4D372B" stroke-width="2.2"/>
+              <path d="M72 84 Q76 80 80 84" stroke="#4D372B" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M118 86 Q122 82 126 86" stroke="#4D372B" stroke-width="2.2" stroke-linecap="round"/>
+              <ellipse cx="72" cy="91" rx="5" ry="2.8" fill="#F48FB1" opacity="0.8"/>
+              <ellipse cx="128" cy="93" rx="5" ry="2.8" fill="#F48FB1" opacity="0.8"/>
+              <rect x="62" y="106" width="76" height="44" rx="22" fill="#D7A47D" stroke="#4D372B" stroke-width="2.4"/>
+              <path d="M100 44 C100 37, 89 37, 89 44 C89 51, 100 58, 100 58 C100 58, 111 51, 111 44 C111 37, 100 37, 100 44 Z" fill="#FF6B95"/>
+            </svg>
+          </div>
+          <p id="voucherTitle0" class="font-serif-display" style="font-weight:700; font-size:15px; color:#252131; margin:11px 0 2px 0;">
+            Unlimited Warm Hugs 🤗
+          </p>
+          <p id="voucherSub0" class="font-script" style="font-size:18px; color:#5c4ce1; margin:0;">
+            Tap to claim ✨
+          </p>
+        </div>
+
+        <!-- Voucher 1 -->
+        <div class="voucher-card" data-voucher="1">
+          <span class="voucher-claimed-badge">Claimed ✨</span>
+          <div class="voucher-art-box" style="background:linear-gradient(180deg,#e3f2fd,#fff3e0);">
+            <svg viewBox="0 0 200 170" width="185" height="138" xmlns="http://www.w3.org/2000/svg">
+              <rect x="52" y="82" width="44" height="42" rx="10" fill="#FFFDF9" stroke="#4D372B" stroke-width="2.4"/>
+              <path d="M96 90 Q108 90 108 102 Q108 114 96 114" stroke="#4D372B" stroke-width="2.4" fill="none"/>
+              <path d="M66 66 Q62 58 68 52 M80 66 Q76 58 82 52" stroke="#90CAF9" stroke-width="2.3" stroke-linecap="round"/>
+              <path d="M114 124 L154 124 L148 92 L120 92 Z" fill="#FFE0B2" stroke="#4D372B" stroke-width="2.3" stroke-linejoin="round"/>
+              <path d="M118 106 L150 106" stroke="#FF80AB" stroke-width="4"/>
+              <circle cx="134" cy="86" r="7" fill="#FF5252" stroke="#4D372B" stroke-width="2"/>
+              <path d="M100 44 C100 38, 91 38, 91 44 C91 50, 100 56, 100 56 C100 56, 109 50, 109 44 C109 38, 100 38, 100 44 Z" fill="#5C4CE1"/>
+            </svg>
+          </div>
+          <p id="voucherTitle1" class="font-serif-display" style="font-weight:700; font-size:15px; color:#252131; margin:11px 0 2px 0;">
+            Favorite Treat & Coffee Date ☕🍰
+          </p>
+          <p id="voucherSub1" class="font-script" style="font-size:18px; color:#5c4ce1; margin:0;">
+            Tap to claim ✨
+          </p>
+        </div>
+
+        <!-- Voucher 2 -->
+        <div class="voucher-card" data-voucher="2">
+          <span class="voucher-claimed-badge">Claimed ✨</span>
+          <div class="voucher-art-box" style="background:linear-gradient(135deg,#ede7f6,#fce4ec);">
+            <svg viewBox="0 0 200 170" width="185" height="138" xmlns="http://www.w3.org/2000/svg">
+              <path d="M74 82 L126 82 L118 134 L82 134 Z" fill="#FFFDF9" stroke="#4D372B" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M90 82 L92 134 M110 82 L108 134" stroke="#FF6B95" stroke-width="4"/>
+              <circle cx="82" cy="74" r="10" fill="#FFE082" stroke="#4D372B" stroke-width="2"/>
+              <circle cx="100" cy="70" r="11" fill="#FFF59D" stroke="#4D372B" stroke-width="2"/>
+              <circle cx="118" cy="74" r="10" fill="#FFE082" stroke="#4D372B" stroke-width="2"/>
+              <path d="M54 52 L60 58 M146 50 L140 56" stroke="#7C5DFA" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p id="voucherTitle2" class="font-serif-display" style="font-weight:700; font-size:15px; color:#252131; margin:11px 0 2px 0;">
+            Movie Night — You Pick Everything 🎬🍿
+          </p>
+          <p id="voucherSub2" class="font-script" style="font-size:18px; color:#5c4ce1; margin:0;">
+            Tap to claim ✨
+          </p>
+        </div>
+
+        <!-- Voucher 3 -->
+        <div class="voucher-card" data-voucher="3">
+          <span class="voucher-claimed-badge">Claimed ✨</span>
+          <div class="voucher-art-box" style="background:linear-gradient(180deg,#e8eaf6,#fce4ec);">
+            <svg viewBox="0 0 200 170" width="185" height="138" xmlns="http://www.w3.org/2000/svg">
+              <path d="M126 36 A22 22 0 1 0 146 62 A17 17 0 1 1 126 36 Z" fill="#FFD54F" stroke="#4D372B" stroke-width="2"/>
+              <circle cx="64" cy="48" r="3" fill="#7C5DFA"/>
+              <circle cx="84" cy="36" r="2.5" fill="#FF80AB"/>
+              <path d="M84 92 C84 82, 68 82, 68 92 C68 102, 84 114, 84 114 C84 114, 100 102, 100 92 C100 82, 84 82, 84 92 Z" fill="#FF80AB"/>
+              <path d="M114 98 C114 88, 98 88, 98 98 C98 108, 114 120, 114 120 C114 120, 130 108, 130 98 C130 88, 114 88, 114 98 Z" fill="#5C4CE1"/>
+            </svg>
+          </div>
+          <p id="voucherTitle3" class="font-serif-display" style="font-weight:700; font-size:15px; color:#252131; margin:11px 0 2px 0;">
+            Late-Night Talks & Zero Silly Mistakes 🌙💙
+          </p>
+          <p id="voucherSub3" class="font-script" style="font-size:18px; color:#5c4ce1; margin:0;">
+            Tap to claim ✨
+          </p>
+        </div>
+      </div>
+
+      <!-- Carousel Navigation Controls -->
+      <div class="carousel-nav-row">
+        <button id="prevVoucherBtn" type="button" class="carousel-arrow-btn" aria-label="Previous voucher">‹</button>
+        <div id="carouselDots" style="display:flex; align-items:center; gap:6px;">
+          <button type="button" data-slide="0" class="c-dot is-active" aria-label="Voucher 1"></button>
+          <button type="button" data-slide="1" class="c-dot" aria-label="Voucher 2"></button>
+          <button type="button" data-slide="2" class="c-dot" aria-label="Voucher 3"></button>
+          <button type="button" data-slide="3" class="c-dot" aria-label="Voucher 4"></button>
+        </div>
+        <button id="nextVoucherBtn" type="button" class="carousel-arrow-btn" aria-label="Next voucher">›</button>
+      </div>
+      <span style="font-size:11px; font-weight:700; color:#847c96;">
+        ↔ Swipe or use arrows • Tap center voucher to redeem
+      </span>
+
+      <!-- Send a Hug & Replay Actions -->
+      <div class="celebration-actions">
+        <button id="sendHugBtn" type="button" class="btn-primary-pill">
+          <span id="sendHugLabel">Send Youssef a Hug</span>
+          <span>🤗</span>
+        </button>
+
+        <button id="replayStoryBtn" type="button" class="btn-secondary-pill">
+          <span>Replay Our Story</span>
+          <span>↺</span>
+        </button>
+      </div>
+
+      <p id="hugMicroNote" class="font-serif-display" style="font-style:italic; font-size:13px; font-weight:700; color:#5c4ce1; min-height:20px; margin:4px 0 0 0;">
+        Tap above to send a virtual hug or claim your promise cards 💙
+      </p>
+    </section>
+
+  </main>
+
+  <!-- =======================================================================
+       CUSTOMIZE & STANDALONE HTML EXPORT MODAL
+       ======================================================================= -->
+  <div id="customizeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:12px; margin-bottom:16px; border-bottom:1px solid #eee7f5;">
+        <div>
+          <h3 id="modalHeading" class="font-serif-display" style="margin:0; font-size:19px; font-weight:700; color:#252131;">
+            ✨ Personalize & Export
+          </h3>
+          <p style="margin:2px 0 0 0; font-size:12px; color:#756e85;">
+            Edit names, letter copy & promise vouchers
+          </p>
+        </div>
+        <button id="closeCustomizeBtn" type="button" class="hud-icon-btn" style="width:32px; height:32px; font-size:13px;" aria-label="Close modal">
+          ✕
+        </button>
+      </div>
+
+      <div style="display:grid; gap:14px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label for="inputHerName" class="field-label">Her Name</label>
+            <input id="inputHerName" type="text" class="field-input" value="Yuna" />
+          </div>
+          <div>
+            <label for="inputYourName" class="field-label">Your Name</label>
+            <input id="inputYourName" type="text" class="field-input" value="Youssef" />
+          </div>
+        </div>
+
+        <div>
+          <label for="inputLetterMessage" class="field-label">Apology Letter Message</label>
+          <textarea id="inputLetterMessage" rows="3" class="field-input">I never want a silly misunderstanding to dim your smile. You mean the world to me, and I promise to always listen with patience, care deeper, and choose us every single day.</textarea>
+        </div>
+
+        <div>
+          <label class="field-label">4 Sweet Promise / Date Vouchers</label>
+          <div style="display:grid; grid-template-columns:1fr; gap:8px;">
+            <input id="inputVoucher0" type="text" class="field-input" value="Unlimited Warm Hugs 🤗" />
+            <input id="inputVoucher1" type="text" class="field-input" value="Favorite Treat & Coffee Date ☕🍰" />
+            <input id="inputVoucher2" type="text" class="field-input" value="Movie Night — You Pick Everything 🎬🍿" />
+            <input id="inputVoucher3" type="text" class="field-input" value="Late-Night Talks & Zero Silly Mistakes 🌙💙" />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Quick Stage Preview</label>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="stage-jump-chip" data-jump="1">1. Intro</button>
+            <button type="button" class="stage-jump-chip" data-jump="2">2. Hurt</button>
+            <button type="button" class="stage-jump-chip" data-jump="3">3. Everything</button>
+            <button type="button" class="stage-jump-chip" data-jump="4">4. Sorry</button>
+            <button type="button" class="stage-jump-chip" data-jump="5">5. Envelope</button>
+            <button type="button" class="stage-jump-chip" data-jump="6">6. Letter</button>
+            <button type="button" class="stage-jump-chip" data-jump="7">7. Forgive?</button>
+            <button type="button" class="stage-jump-chip" data-jump="8">8. Celebration</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px; padding-top:14px; border-top:1px solid #eee7f5; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <button id="downloadHtmlBtn" type="button" class="btn-secondary-pill" style="font-size:12px; padding:9px 16px;">
+          ⬇ Download index.html
+        </button>
+        <button id="applyCustomBtn" type="button" class="btn-primary-pill" style="font-size:13px; padding:10px 22px;">
+          Apply Changes ✓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       ROCK-SOLID ES6+ INTERACTION & ANIMATION CONTROLLER
+       ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------------------------------------------------------------------
+      // STATE
+      // ---------------------------------------------------------------------
+      let currentStage = 1;
+      const totalStages = 8;
+      let activeTypeTimer = null;
+      let isUnsealing = false;
+      let letterFinished = false;
+      let nopeAttempts = 0;
+      let activeSlide = 0;
+      const totalSlides = 4;
+      const claimedVouchers = [false, false, false, false];
+      let hugCount = 0;
+
+      // Audio state (muted by default until user clicks toggle)
+      let musicOn = false;
+      let audioCtx = null;
+      let melodyTimer = null;
+
+      // Dynamic story text copy
+      const stageSubtitles = {
+        1: "I just want a chance to say this properly.",
+        2: "I know I messed up, and seeing you hurt breaks my heart... 😔❤️",
+        3: "Put your worries aside, Yuna... just be with me 🥺💕",
+        4: "I promise to listen better, care deeper, and never let a silly moment come between us again. 🤍"
+      };
+
+      // ---------------------------------------------------------------------
+      // 1. AMBIENT FLOATING HEARTS & SPARKLES
+      // ---------------------------------------------------------------------
+      function initAmbientLayer() {
+        const layer = document.getElementById('ambientLayer');
+        if (!layer) return;
+
+        const items = [
+          { type: 'heart', color: '#f9a8d4', size: 15, op: 0.5 },
+          { type: 'heart', color: '#93c5fd', size: 14, op: 0.45 },
+          { type: 'heart', color: '#c4b5fd', size: 17, op: 0.42 },
+          { type: 'emoji', char: '💗', size: 14, op: 0.45 },
+          { type: 'emoji', char: '✨', size: 14, op: 0.42 },
+          { type: 'emoji', char: '🥺', size: 15, op: 0.36 }
+        ];
+
+        for (let i = 0; i < 20; i++) {
+          const spec = items[i % items.length];
+          const el = document.createElement('div');
+          el.className = 'ambient-particle';
+          const left = (i * 5.1 + Math.random() * 4) % 100;
+          const duration = 12 + Math.random() * 10;
+          const delay = Math.random() * 14;
+          const swayX = (i % 2 === 0 ? 1 : -1) * (12 + Math.random() * 16);
+
+          el.style.left = left + '%';
+          el.style.animationDuration = duration + 's';
+          el.style.animationDelay = '-' + delay + 's';
+          el.style.setProperty('--max-op', String(spec.op));
+          el.style.setProperty('--sway-x', swayX + 'px');
+
+          if (spec.type === 'heart') {
+            el.style.width = spec.size + 'px';
+            el.style.height = spec.size + 'px';
+            el.innerHTML = '<svg viewBox="0 0 24 24" fill="' + spec.color + '" width="100%" height="100%"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+          } else {
+            el.style.fontSize = spec.size + 'px';
+            el.textContent = spec.char;
+          }
+          layer.appendChild(el);
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 2. WEB AUDIO MUSIC BOX CHIMES
+      // ---------------------------------------------------------------------
+      function playChimeNotes(freqs, step) {
+        if (!musicOn || !audioCtx) return;
+        const interval = step || 0.08;
+        try {
+          const now = audioCtx.currentTime;
+          freqs.forEach(function (f, idx) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + idx * interval);
+            gain.gain.setValueAtTime(0.001, now + idx * interval);
+            gain.gain.exponentialRampToValueAtTime(0.04, now + idx * interval + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * interval + 0.8);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * interval);
+            osc.stop(now + idx * interval + 0.85);
+          });
+        } catch (err) {
+          // Ignore audio errors
+        }
+      }
+
+      function toggleMusic() {
+        musicOn = !musicOn;
+        const icon = document.getElementById('musicIcon');
+        if (musicOn && !audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (musicOn && audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        if (icon) icon.textContent = musicOn ? '🎵' : '🔇';
+
+        if (musicOn) {
+          playChimeNotes([523.25, 659.25, 783.99], 0.09);
+          const phrases = [
+            [523.25, 659.25, 783.99, 659.25],
+            [493.88, 587.33, 739.99, 587.33],
+            [440.00, 523.25, 659.25, 523.25],
+            [392.00, 493.88, 587.33, 659.25]
+          ];
+          let idx = 0;
+          if (melodyTimer) clearInterval(melodyTimer);
+          melodyTimer = setInterval(function () {
+            if (!musicOn) return;
+            playChimeNotes(phrases[idx % phrases.length], 0.34);
+            idx++;
+          }, 2400);
+        } else if (melodyTimer) {
+          clearInterval(melodyTimer);
+          melodyTimer = null;
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 3. TYPEWRITER ENGINE
+      // ---------------------------------------------------------------------
+      function clearTypeTimer() {
+        if (activeTypeTimer) {
+          clearTimeout(activeTypeTimer);
+          activeTypeTimer = null;
+        }
+      }
+
+      function runStageTypewriter(stageNum, text) {
+        clearTypeTimer();
+        const textEl = document.getElementById('typewriter-' + stageNum);
+        const btnEl = document.getElementById('nextBtn-' + stageNum);
+        if (!textEl || !btnEl) return;
+
+        textEl.textContent = '';
+        btnEl.classList.remove('is-revealed');
+
+        // Guarantee button always reveals even if user taps fast
+        const safetyReveal = setTimeout(function () {
+          btnEl.classList.add('is-revealed');
+        }, 2600);
+
+        const chars = Array.from(text);
+        let idx = 0;
+
+        function tick() {
+          if (idx < chars.length) {
+            textEl.textContent += chars[idx];
+            idx++;
+            const ch = chars[idx - 1];
+            const delay = (ch === '.' || ch === ',') ? 110 : 28;
+            activeTypeTimer = setTimeout(tick, delay);
+          } else {
+            clearTimeout(safetyReveal);
+            activeTypeTimer = setTimeout(function () {
+              btnEl.classList.add('is-revealed');
+            }, 160);
+          }
+        }
+
+        activeTypeTimer = setTimeout(tick, 180);
+      }
+
+      // ---------------------------------------------------------------------
+      // 4. 8-STAGE NAVIGATION CONTROLLER
+      // ---------------------------------------------------------------------
+      function goToStage(nextStage) {
+        const target = Number(nextStage);
+        if (!target || target < 1 || target > totalStages) return;
+
+        clearTypeTimer();
+        playChimeNotes([587.33, 739.99], 0.08);
+
+        // Hide all panels cleanly so zero invisible overlays remain
+        for (let i = 1; i <= totalStages; i++) {
+          const panel = document.getElementById('stage-' + i);
+          if (panel) {
+            panel.classList.remove('is-active', 'is-visible');
+          }
+        }
+
+        currentStage = target;
+        updateProgressDots();
+
+        const nextPanel = document.getElementById('stage-' + target);
+        if (nextPanel) {
+          nextPanel.classList.add('is-visible');
+          // Trigger reflow for smooth entrance transition
+          void nextPanel.offsetWidth;
+          nextPanel.classList.add('is-active');
+        }
+
+        if (target === 1) {
+          const btn1 = document.getElementById('nextBtn-1');
+          if (btn1) btn1.classList.add('is-revealed');
+        } else if (target === 2 || target === 3 || target === 4) {
+          runStageTypewriter(target, stageSubtitles[target]);
+        } else if (target === 5) {
+          isUnsealing = false;
+          const env = document.getElementById('envelope3d');
+          if (env) env.classList.remove('is-unsealed');
+        } else if (target === 6) {
+          startLetterTypewriter();
+        } else if (target === 8) {
+          updateCarouselLayout();
+        }
+      }
+
+      function updateProgressDots() {
+        const dots = document.querySelectorAll('.prog-dot');
+        dots.forEach(function (dot, idx) {
+          const step = idx + 1;
+          dot.classList.remove('is-current', 'is-done');
+          if (step === currentStage) {
+            dot.classList.add('is-current');
+          } else if (step < currentStage) {
+            dot.classList.add('is-done');
+          }
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // 5. STAGE 5: 3D GOLDEN ENVELOPE UNSEAL SEQUENCE
+      // ---------------------------------------------------------------------
+      function unsealEnvelope() {
+        if (isUnsealing) return;
+        isUnsealing = true;
+
+        const env = document.getElementById('envelope3d');
+        if (env) {
+          env.classList.add('is-unsealed');
+          const rect = env.getBoundingClientRect();
+          spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+        }
+
+        playChimeNotes([523.25, 659.25, 783.99, 1046.5], 0.08);
+
+        setTimeout(function () {
+          goToStage(6);
+          isUnsealing = false;
+        }, 1250);
+      }
+
+      function spawnHeartBurst(cx, cy, count) {
+        const colors = ['#ff5e7e', '#5c4ce1', '#64b5f6', '#f48fb1'];
+        const total = count || 14;
+        for (let i = 0; i < total; i++) {
+          const h = document.createElement('div');
+          h.style.position = 'fixed';
+          h.style.left = cx + 'px';
+          h.style.top = cy + 'px';
+          h.style.width = '14px';
+          h.style.height = '14px';
+          h.style.pointerEvents = 'none';
+          h.style.zIndex = '55';
+          h.innerHTML = '<svg viewBox="0 0 24 24" fill="' + colors[i % colors.length] + '"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+          document.body.appendChild(h);
+
+          const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.4;
+          const dist = 42 + Math.random() * 65;
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist - 18;
+
+          if (h.animate) {
+            h.animate([
+              { transform: 'translate(-50%, -50%) scale(0.4)', opacity: 1 },
+              { transform: 'translate(calc(-50% + ' + tx + 'px), calc(-50% + ' + ty + 'px)) scale(1.1)', opacity: 0 }
+            ], {
+              duration: 750 + Math.random() * 220,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              fill: 'forwards'
+            }).onfinish = function () { h.remove(); };
+          } else {
+            setTimeout(function () { h.remove(); }, 800);
+          }
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 6. STAGE 6: HANDWRITTEN LETTER TYPEWRITER + SIGNATURE
+      // ---------------------------------------------------------------------
+      function getLetterMessage() {
+        const input = document.getElementById('inputLetterMessage');
+        return (input && input.value.trim()) ||
+          "I never want a silly misunderstanding to dim your smile. You mean the world to me, and I promise to always listen with patience, care deeper, and choose us every single day.";
+      }
+
+      function startLetterTypewriter() {
+        clearTypeTimer();
+        letterFinished = false;
+
+        const bodyEl = document.getElementById('letterTypewriterText');
+        const sigEl = document.getElementById('letterSignature');
+        const badgeEl = document.getElementById('writingStatusBadge');
+        const btnEl = document.getElementById('nextBtn-6');
+        const msg = getLetterMessage();
+
+        if (!bodyEl || !sigEl || !btnEl) return;
+
+        bodyEl.textContent = '';
+        sigEl.classList.remove('is-shown');
+        if (badgeEl) badgeEl.style.opacity = '1';
+        btnEl.classList.remove('is-revealed');
+
+        const chars = Array.from(msg);
+        let idx = 0;
+
+        function step() {
+          if (idx < chars.length) {
+            bodyEl.textContent += chars[idx];
+            idx++;
+            const ch = chars[idx - 1];
+            const pause = (ch === '.' || ch === '!' || ch === '?') ? 190 : (ch === ',') ? 100 : 28;
+            activeTypeTimer = setTimeout(step, pause);
+          } else {
+            finishLetterReveal();
+          }
+        }
+
+        activeTypeTimer = setTimeout(step, 300);
+      }
+
+      function finishLetterReveal() {
+        clearTypeTimer();
+        letterFinished = true;
+        const bodyEl = document.getElementById('letterTypewriterText');
+        const sigEl = document.getElementById('letterSignature');
+        const badgeEl = document.getElementById('writingStatusBadge');
+        const btnEl = document.getElementById('nextBtn-6');
+
+        if (bodyEl) bodyEl.textContent = getLetterMessage();
+        if (badgeEl) badgeEl.style.opacity = '0';
+        if (sigEl) sigEl.classList.add('is-shown');
+        if (btnEl) btnEl.classList.add('is-revealed');
+      }
+
+      // ---------------------------------------------------------------------
+      // 7. STAGE 7: FORGIVENESS METER & DODGING "NOPE 🙈" BUTTON
+      // ---------------------------------------------------------------------
+      const meterSteps = [25, 50, 75, 95, 100];
+      const emojiCycle = ['💗', '✨', '🫂', '💎', '💙'];
+      const playfulLines = [
+        "Take your time — mean it only if it feels right.",
+        "Still deciding? Look how close our meter is getting...",
+        "Almost there... I promise to do better 💙",
+        "Whenever you're ready... 🥺",
+        "Okay, the meter is at 100% now! 🥹💙"
+      ];
+
+      function handleNopeDodge(e) {
+        if (e) e.stopPropagation();
+        nopeAttempts++;
+        playChimeNotes([440, 523.25], 0.06);
+
+        const nopeBtn = document.getElementById('nopeBtn');
+        const mainBtn = document.getElementById('forgiveMainBtn');
+        const mainEmoji = document.getElementById('forgiveBtnEmoji');
+        const meterBar = document.getElementById('meterFillBar');
+        const meterPct = document.getElementById('meterLabelPct');
+        const statusText = document.getElementById('forgivePlayfulStatus');
+
+        const pct = meterSteps[Math.min(meterSteps.length - 1, nopeAttempts)];
+        if (meterBar) meterBar.style.width = pct + '%';
+        if (meterPct) meterPct.textContent = pct + '%';
+        if (statusText) {
+          statusText.textContent = playfulLines[Math.min(playfulLines.length - 1, nopeAttempts)];
+        }
+
+        if (mainBtn) {
+          const growScale = Math.min(1.24, 1 + nopeAttempts * 0.06);
+          mainBtn.style.transform = 'scale(' + growScale + ')';
+        }
+        if (mainEmoji) {
+          mainEmoji.textContent = emojiCycle[nopeAttempts % emojiCycle.length];
+        }
+
+        if (nopeBtn) {
+          if (nopeAttempts >= 5) {
+            nopeBtn.textContent = "Okay fine 💙";
+            nopeBtn.style.transform = "translate(0px, 0px) rotate(0deg)";
+          } else {
+            const maxX = window.innerWidth < 420 ? 75 : 105;
+            const maxY = 32;
+            const dirX = nopeAttempts % 2 === 0 ? 1 : -1;
+            const randX = dirX * (40 + Math.random() * (maxX - 40));
+            const randY = (Math.random() - 0.5) * 2 * maxY;
+            const tilt = dirX * (6 + Math.random() * 8);
+            nopeBtn.style.transform = 'translate(' + randX + 'px, ' + randY + 'px) rotate(' + tilt + 'deg)';
+          }
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 8. STAGE 8: CELEBRATION CONFETTI & 3D FANNED PROMISE VOUCHERS
+      // ---------------------------------------------------------------------
+      function triggerCelebrationFinale() {
+        playChimeNotes([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.08);
+        goToStage(8);
+        launchConfetti();
+      }
+
+      function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const palette = ['#5c4ce1', '#ff6b95', '#4a89f3', '#ffd54f', '#a78bfa', '#f472b6'];
+        const pieces = [];
+
+        for (let i = 0; i < 120; i++) {
+          pieces.push({
+            x: canvas.width * (0.15 + Math.random() * 0.7),
+            y: canvas.height * 0.42,
+            vx: (Math.random() - 0.5) * 13,
+            vy: -5 - Math.random() * 11,
+            size: 6 + Math.random() * 6,
+            color: palette[i % palette.length],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 12,
+            shape: i % 3 === 0 ? 'heart' : i % 2 === 0 ? 'ribbon' : 'circle'
+          });
+        }
+
+        let ticks = 0;
+        function render() {
+          ticks++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = 0;
+
+          pieces.forEach(function (p) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.27;
+            p.vx *= 0.99;
+            p.rot += p.vRot;
+
+            if (p.y < canvas.height + 40) {
+              alive++;
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate((p.rot * Math.PI) / 180);
+              ctx.fillStyle = p.color;
+
+              if (p.shape === 'heart') {
+                const s = p.size * 0.65;
+                ctx.beginPath();
+                ctx.moveTo(0, s * 0.3);
+                ctx.bezierCurveTo(0, -s * 0.4, -s, -s * 0.4, -s, s * 0.2);
+                ctx.bezierCurveTo(-s, s * 0.7, 0, s * 1.1, 0, s * 1.3);
+                ctx.bezierCurveTo(0, s * 1.1, s, s * 0.7, s, s * 0.2);
+                ctx.bezierCurveTo(s, -s * 0.4, 0, -s * 0.4, 0, s * 0.3);
+                ctx.fill();
+              } else if (p.shape === 'ribbon') {
+                ctx.fillRect(-p.size / 2, -p.size / 3, p.size * 1.2, p.size * 0.55);
+              } else {
+                ctx.beginPath();
+                ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+          });
+
+          if (alive > 0 && ticks < 220) {
+            requestAnimationFrame(render);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      function updateCarouselLayout() {
+        const cards = document.querySelectorAll('.voucher-card');
+        const dots = document.querySelectorAll('.c-dot');
+        const isMobile = window.innerWidth < 640;
+        const spreadX = isMobile ? 112 : 162;
+
+        cards.forEach(function (card, idx) {
+          let offset = (idx - activeSlide + totalSlides) % totalSlides;
+          if (offset === 3) offset = -1;
+
+          card.classList.remove('is-center');
+
+          if (offset === 0) {
+            card.classList.add('is-center');
+            card.style.zIndex = '20';
+            card.style.opacity = '1';
+            card.style.transform = 'translateX(0px) translateY(-6px) rotate(0deg) scale(1.04)';
+          } else if (offset === -1) {
+            card.style.zIndex = '12';
+            card.style.opacity = '0.94';
+            card.style.transform = 'translateX(' + (-spreadX) + 'px) translateY(10px) rotate(-8deg) scale(0.88)';
+          } else if (offset === 1) {
+            card.style.zIndex = '12';
+            card.style.opacity = '0.94';
+            card.style.transform = 'translateX(' + spreadX + 'px) translateY(10px) rotate(8deg) scale(0.88)';
+          } else {
+            card.style.zIndex = '5';
+            card.style.opacity = '0';
+            card.style.transform = 'translateX(0px) translateY(18px) rotate(0deg) scale(0.78)';
+          }
+        });
+
+        dots.forEach(function (dot, idx) {
+          if (idx === activeSlide) {
+            dot.classList.add('is-active');
+          } else {
+            dot.classList.remove('is-active');
+          }
+        });
+      }
+
+      function stepCarousel(delta) {
+        activeSlide = (activeSlide + delta + totalSlides) % totalSlides;
+        playChimeNotes([659.25], 0.05);
+        updateCarouselLayout();
+      }
+
+      function handleVoucherCardTap(idx) {
+        if (idx !== activeSlide) {
+          activeSlide = idx;
+          updateCarouselLayout();
+          return;
+        }
+
+        claimedVouchers[idx] = !claimedVouchers[idx];
+        const cards = document.querySelectorAll('.voucher-card');
+        const subEl = document.getElementById('voucherSub' + idx);
+        const cardEl = cards[idx];
+
+        if (cardEl && subEl) {
+          if (claimedVouchers[idx]) {
+            cardEl.classList.add('is-claimed');
+            subEl.textContent = 'Redeemed with love 💙';
+            playChimeNotes([659.25, 880, 1046.5], 0.07);
+            const rect = cardEl.getBoundingClientRect();
+            spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12);
+          } else {
+            cardEl.classList.remove('is-claimed');
+            subEl.textContent = 'Tap to claim ✨';
+          }
+        }
+      }
+
+      function sendHugBurst() {
+        hugCount++;
+        playChimeNotes([523.25, 659.25, 783.99, 1046.5], 0.07);
+        const herName = (document.getElementById('inputHerName').value.trim()) || 'Yuna';
+        const yourName = (document.getElementById('inputYourName').value.trim()) || 'Youssef';
+
+        const notes = [
+          'Hug delivered to ' + yourName + '! 💙 (' + hugCount + 'x)',
+          yourName + ' is smiling right now 😊',
+          'Forever grateful for you, ' + herName + ' ✨',
+          'Sending ' + hugCount + 'x extra love & warm hugs 🤗💕'
+        ];
+
+        const noteEl = document.getElementById('hugMicroNote');
+        if (noteEl) {
+          noteEl.textContent = notes[(hugCount - 1) % notes.length];
+        }
+
+        const btn = document.getElementById('sendHugBtn');
+        if (btn) {
+          const rect = btn.getBoundingClientRect();
+          spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 18);
+        }
+      }
+
+      function replayStory() {
+        nopeAttempts = 0;
+        const nopeBtn = document.getElementById('nopeBtn');
+        const mainBtn = document.getElementById('forgiveMainBtn');
+        const meterBar = document.getElementById('meterFillBar');
+        const meterPct = document.getElementById('meterLabelPct');
+        const statusText = document.getElementById('forgivePlayfulStatus');
+
+        if (nopeBtn) {
+          nopeBtn.textContent = 'Nope 🙈';
+          nopeBtn.style.transform = 'translate(0px, 0px) rotate(0deg)';
+        }
+        if (mainBtn) mainBtn.style.transform = 'scale(1)';
+        if (meterBar) meterBar.style.width = '25%';
+        if (meterPct) meterPct.textContent = '25%';
+        if (statusText) statusText.textContent = 'Take your time — mean it only if it feels right.';
+
+        goToStage(1);
+      }
+
+      // ---------------------------------------------------------------------
+      // 9. CUSTOMIZE MODAL & STANDALONE HTML EXPORT
+      // ---------------------------------------------------------------------
+      function openCustomizeModal() {
+        const modal = document.getElementById('customizeModal');
+        if (modal) modal.classList.add('is-open');
+      }
+
+      function closeCustomizeModal() {
+        const modal = document.getElementById('customizeModal');
+        if (modal) modal.classList.remove('is-open');
+      }
+
+      function applyCustomizations() {
+        const herName = (document.getElementById('inputHerName').value.trim()) || 'Yuna';
+        const yourName = (document.getElementById('inputYourName').value.trim()) || 'Youssef';
+
+        stageSubtitles[3] = 'Put your worries aside, ' + herName + '... just be with me 🥺💕';
+
+        document.title = 'For ' + herName + ' 💙 — I Have Something to Say';
+        document.getElementById('introHeadline').textContent = herName + '... I Have Something to Say 🥺';
+        document.getElementById('envelopePreviewTitle').textContent = 'For ' + herName + ' 💙';
+        document.getElementById('letterGreeting').textContent = 'My Dearest ' + herName + ', 💙';
+        document.getElementById('writingStatusBadge').textContent = yourName + ' is choosing every word carefully ✍️';
+        document.getElementById('letterSignature').textContent = 'Forever yours, — ' + yourName + ' 💙';
+        document.getElementById('waitingFooterNote').textContent = '💙 ' + yourName + ' is right here, waiting...';
+        document.getElementById('celebrationHeadline').textContent = herName + ' Forgave ' + yourName + '! 💙✨';
+        document.getElementById('celebrationSubtitle').textContent = 'Thank you for choosing us, ' + herName + '. Tap any promise voucher below to claim it!';
+        document.getElementById('sendHugLabel').textContent = 'Send ' + yourName + ' a Hug';
+
+        for (let i = 0; i < 4; i++) {
+          const val = document.getElementById('inputVoucher' + i).value.trim();
+          if (val) {
+            document.getElementById('voucherTitle' + i).textContent = val;
+          }
+        }
+
+        if (currentStage === 6) {
+          startLetterTypewriter();
+        }
+      }
+
+      function exportStandaloneHTML() {
+        applyCustomizations();
+        const clone = document.documentElement.cloneNode(true);
+
+        // Ensure customize modal is closed in exported HTML
+        const modalClone = clone.querySelector('#customizeModal');
+        if (modalClone) modalClone.classList.remove('is-open');
+
+        // Reset stage visibility to Stage 1 in exported HTML
+        clone.querySelectorAll('.stage-panel').forEach(function (panel, idx) {
+          if (idx === 0) {
+            panel.classList.add('is-visible', 'is-active');
+          } else {
+            panel.classList.remove('is-visible', 'is-active');
+          }
+        });
+
+        // Clear ambient particles so script generates fresh ones on load
+        const ambientClone = clone.querySelector('#ambientLayer');
+        if (ambientClone) ambientClone.innerHTML = '';
+
+        const fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'index.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      // ---------------------------------------------------------------------
+      // 10. INITIALIZE ALL EVENT LISTENERS CLEANLY ON DOM READY
+      // ---------------------------------------------------------------------
+      function initApp() {
+        initAmbientLayer();
+        updateCarouselLayout();
+
+        // Music toggle
+        const musicBtn = document.getElementById('musicToggleBtn');
+        if (musicBtn) musicBtn.addEventListener('click', toggleMusic);
+
+        // All "Next →" / "Continue →" buttons with data-goto
+        document.querySelectorAll('[data-goto]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            goToStage(btn.getAttribute('data-goto'));
+          });
+        });
+
+        // Stage 5: Envelope & "Unseal it 💌" button
+        const envTrigger = document.getElementById('envelopeTrigger');
+        const unsealBtn = document.getElementById('unsealBtn');
+        if (envTrigger) {
+          envTrigger.addEventListener('click', unsealEnvelope);
+          envTrigger.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              unsealEnvelope();
+            }
+          });
+        }
+        if (unsealBtn) unsealBtn.addEventListener('click', unsealEnvelope);
+
+        // Stage 6: Clicking letter card completes typing or advances
+        const letterCard = document.getElementById('letterPaperCard');
+        if (letterCard) {
+          letterCard.addEventListener('click', function () {
+            if (!letterFinished) {
+              finishLetterReveal();
+            } else {
+              goToStage(7);
+            }
+          });
+        }
+
+        // Stage 7: "I forgive you" & dodging "Nope 🙈"
+        const forgiveBtn = document.getElementById('forgiveMainBtn');
+        const nopeBtn = document.getElementById('nopeBtn');
+        if (forgiveBtn) forgiveBtn.addEventListener('click', triggerCelebrationFinale);
+        if (nopeBtn) {
+          nopeBtn.addEventListener('click', function (e) {
+            if (nopeAttempts >= 5) {
+              triggerCelebrationFinale();
+            } else {
+              handleNopeDodge(e);
+            }
+          });
+        }
+
+        // Stage 8: Carousel arrows, pagination dots, card taps & touch swipe
+        const prevBtn = document.getElementById('prevVoucherBtn');
+        const nextBtn = document.getElementById('nextVoucherBtn');
+        if (prevBtn) prevBtn.addEventListener('click', function () { stepCarousel(-1); });
+        if (nextBtn) nextBtn.addEventListener('click', function () { stepCarousel(1); });
+
+        document.querySelectorAll('[data-slide]').forEach(function (dot) {
+          dot.addEventListener('click', function () {
+            activeSlide = Number(dot.getAttribute('data-slide')) || 0;
+            updateCarouselLayout();
+          });
+        });
+
+        document.querySelectorAll('[data-voucher]').forEach(function (card) {
+          card.addEventListener('click', function () {
+            const idx = Number(card.getAttribute('data-voucher')) || 0;
+            handleVoucherCardTap(idx);
+          });
+        });
+
+        const carouselViewport = document.getElementById('voucherCarousel');
+        let swipeStartX = 0;
+        let isSwiping = false;
+        if (carouselViewport) {
+          carouselViewport.addEventListener('pointerdown', function (e) {
+            swipeStartX = e.clientX;
+            isSwiping = true;
+          });
+          window.addEventListener('pointerup', function (e) {
+            if (!isSwiping) return;
+            isSwiping = false;
+            const deltaX = e.clientX - swipeStartX;
+            if (Math.abs(deltaX) > 40) {
+              stepCarousel(deltaX < 0 ? 1 : -1);
+            }
+          });
+        }
+
+        // Hug & Replay buttons
+        const hugBtn = document.getElementById('sendHugBtn');
+        const replayBtn = document.getElementById('replayStoryBtn');
+        if (hugBtn) hugBtn.addEventListener('click', sendHugBurst);
+        if (replayBtn) replayBtn.addEventListener('click', replayStory);
+
+        // Customize Modal controls
+        const openModalBtn = document.getElementById('openCustomizeBtn');
+        const closeModalBtn = document.getElementById('closeCustomizeBtn');
+        const applyBtn = document.getElementById('applyCustomBtn');
+        const downloadBtn = document.getElementById('downloadHtmlBtn');
+        const modalBackdrop = document.getElementById('customizeModal');
+
+        if (openModalBtn) openModalBtn.addEventListener('click', openCustomizeModal);
+        if (closeModalBtn) closeModalBtn.addEventListener('click', closeCustomizeModal);
+        if (applyBtn) {
+          applyBtn.addEventListener('click', function () {
+            applyCustomizations();
+            closeCustomizeModal();
+          });
+        }
+        if (downloadBtn) downloadBtn.addEventListener('click', exportStandaloneHTML);
+
+        if (modalBackdrop) {
+          modalBackdrop.addEventListener('click', function (e) {
+            if (e.target === modalBackdrop) closeCustomizeModal();
+          });
+        }
+
+        document.querySelectorAll('[data-jump]').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            const targetStage = Number(chip.getAttribute('data-jump')) || 1;
+            applyCustomizations();
+            closeCustomizeModal();
+            goToStage(targetStage);
+          });
+        });
+
+        window.addEventListener('resize', function () {
+          if (currentStage === 8) updateCarouselLayout();
+          const canvas = document.getElementById('confettiCanvas');
+          if (canvas) {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
